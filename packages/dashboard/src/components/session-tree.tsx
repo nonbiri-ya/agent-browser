@@ -48,10 +48,8 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 
+// nonbiri-ya fork: only bundled logos; no third-party image hosts.
 const ENGINE_LOGOS: Record<string, string> = {
-  chrome: "https://svgl.app/library/chrome.svg",
-  firefox: "https://svgl.app/library/firefox.svg",
-  safari: "https://svgl.app/library/safari.svg",
   lightpanda: "/lightpanda.svg",
 };
 
@@ -107,14 +105,9 @@ function ProviderLogo({ provider }: { provider: string }) {
   return <BrandLogo name={provider} logos={PROVIDER_LOGOS} />;
 }
 
-function getFaviconUrl(url: string): string | null {
-  try {
-    const { hostname } = new URL(url);
-    if (!hostname || hostname === "localhost") return null;
-    return `https://www.google.com/s2/favicons?domain=${hostname}&sz=32`;
-  } catch {
-    return null;
-  }
+// nonbiri-ya fork: tab hostnames must not reach a third-party favicon service.
+function getFaviconUrl(_url: string): string | null {
+  return null;
 }
 
 function TabFavicon({ url }: { url: string }) {

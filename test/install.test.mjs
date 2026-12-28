@@ -85,7 +85,9 @@ test('findNativeBinary skips empty candidates', async (t) => {
 
 // A regression must fail red, not hang CI.
 const POSTINSTALL_TIMEOUT_MS = 30_000;
-test.postinstall = (name, fn) => test(name, { timeout: POSTINSTALL_TIMEOUT_MS }, fn);
+// nonbiri-ya fork: postinstall never downloads, so the download cases do not apply.
+const FORK_NO_DOWNLOAD = 'nonbiri-ya fork: postinstall never downloads the release asset';
+test.postinstall = (name, fn) => test(name, { timeout: POSTINSTALL_TIMEOUT_MS, skip: FORK_NO_DOWNLOAD }, fn);
 
 // Runs postinstall in a temp package with the GitHub download pointed at a
 // local server. `respond` handles every request the installer makes.
@@ -147,6 +149,17 @@ await import('./scripts/postinstall.js');
   const binDir = join(packageRoot, 'bin');
   return { stdout, binDir, files: await readdir(binDir), binary: join(binDir, 'agent-browser-darwin-arm64') };
 }
+
+test('the fork postinstall makes no request and leaves no file in bin/', { timeout: POSTINSTALL_TIMEOUT_MS }, async (t) => {
+  let requests = 0;
+  const result = await runPostinstall(t, (_req, res) => {
+    requests += 1;
+    res.writeHead(200).end(payload);
+  });
+  assert.equal(requests, 0);
+  assert.match(result.stdout, /builds it from source/);
+  assert.deepEqual(result.files.filter((name) => !name.startsWith('.')), []);
+});
 
 test.postinstall('a 404 download leaves no file in bin/', async (t) => {
   const result = await runPostinstall(t, (_req, res) => res.writeHead(404).end('missing'));

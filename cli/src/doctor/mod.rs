@@ -25,6 +25,8 @@ use serde_json::{json, Value};
 
 use crate::color;
 
+const FORK_NETWORK_PROBES_DISABLED: bool = true;
+
 #[derive(Default, Clone, Copy)]
 pub struct DoctorOptions {
     pub offline: bool,
@@ -115,7 +117,15 @@ pub fn run_doctor(opts: DoctorOptions) -> i32 {
     security::check(&mut checks);
     providers::check(&mut checks);
 
-    if !opts.offline {
+    // nonbiri-ya fork: no outbound probes, whatever the flags or environment.
+    if FORK_NETWORK_PROBES_DISABLED {
+        checks.push(Check::new(
+            "net.disabled",
+            "Network",
+            Status::Info,
+            "Network probes are disabled in this fork (nonbiri-ya)",
+        ));
+    } else if !opts.offline {
         network::check(&mut checks);
     }
 

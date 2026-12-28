@@ -45,6 +45,8 @@ const DOWNLOAD_URL = `https://github.com/${GITHUB_REPO}/releases/download/v${ver
 
 const REDIRECT_STATUSES = new Set([301, 302, 307, 308]);
 
+const FORK_RELEASE_DOWNLOAD_DISABLED = true;
+
 // Downloads to a temporary file and renames it into place only after a
 // complete 200 response, so a failed download never leaves a file at `dest`.
 async function downloadFile(url, dest) {
@@ -135,6 +137,9 @@ async function main() {
       }
     }
     console.log(`✓ Native binary ready: ${dirname(binary) === binDir ? binaryName : target.packageName}`);
+  } else if (FORK_RELEASE_DOWNLOAD_DISABLED) {
+    // nonbiri-ya fork: never fetch the unverified upstream release asset.
+    console.log('No native binary yet. This fork builds it from source: pnpm build:source');
   } else {
     // The platform package is missing, e.g. --omit=optional or a lockfile
     // created on another platform. Fall back to the GitHub release asset.

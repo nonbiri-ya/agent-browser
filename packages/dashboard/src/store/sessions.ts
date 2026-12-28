@@ -98,7 +98,8 @@ export const createSessionAtom = atom(
     } else {
       args.push("--engine", engine);
     }
-    args.push("open", "https://agent-browser.dev");
+    // nonbiri-ya fork: a new session starts blank instead of on the upstream site.
+    args.push("open", "about:blank");
     const result = await execCommand(args);
     if (!result.success) {
       set(pendingSessionsAtom, (prev) => prev.filter((p) => p.session !== name));

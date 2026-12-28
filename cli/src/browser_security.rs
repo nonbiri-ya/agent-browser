@@ -113,7 +113,14 @@ fn spawn_feed_refresh() {
     });
 }
 
+/// nonbiri-ya fork: no outbound request for the release feed, whatever the
+/// environment. Without a feed the check never warns.
+const FORK_FEED_FETCH_DISABLED: bool = true;
+
 async fn fetch_feed() -> Option<String> {
+    if FORK_FEED_FETCH_DISABLED {
+        return None;
+    }
     let client = reqwest::Client::builder()
         .https_only(true)
         .timeout(Duration::from_secs(3))

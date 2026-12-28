@@ -189,7 +189,18 @@ fn run_upgrade_command(method: &InstallMethod) -> bool {
         .unwrap_or(false)
 }
 
+/// The fork takes upstream only after a fresh audit, so it never installs
+/// `agent-browser@latest` from a registry.
+const FORK_UPGRADE_DISABLED: bool = true;
+
 pub fn run_upgrade() {
+    if FORK_UPGRADE_DISABLED {
+        eprintln!(
+            "{} upgrade is disabled in this fork (nonbiri-ya). Rebuild from the audited fork branch instead.",
+            color::error_indicator()
+        );
+        exit(1);
+    }
     let current = CURRENT_VERSION;
 
     let rt = tokio::runtime::Builder::new_current_thread()
